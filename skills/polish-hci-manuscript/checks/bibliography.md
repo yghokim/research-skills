@@ -108,7 +108,7 @@ Common problems:
 - **IEEE:** `publisher = {IEEE}`, `address = {Piscataway, NJ, USA}`. Replace an `organization = {IEEE}` that stands in for the publisher.
 - **Books:** take the publisher name and city from a library catalog as they were *at the time of publication*.
   - Publishers get renamed: Gagnon's *Power Cards* (2001) was published by "Autism Asperger Publishing Company", which later became "AAPC Publishing".
-  - Useful sources: Open Library (`https://openlibrary.org/search.json?q=...`, `https://openlibrary.org/isbn/<isbn>.json`), library catalogs, and the publisher's page.
+  - Useful sources: Open Library (`https://openlibrary.org/search.json?q=...`, `https://openlibrary.org/isbn/<isbn>.json`), library catalogs, and the publisher's page. When a catalog or publisher site blocks scripts, follow the browser fallback in §7.
 - **No verifiable address:** leave the field empty, accept the warning, and say so. Don't use a conference venue city as the publisher's address unless the authors want it.
 
 ## 6. Preprints
@@ -140,14 +140,23 @@ Common problems:
 - **Initials only:** "M. D." in the registry versus "Mike D." in the bib. Keep the fuller form.
 - **Nicknames in parentheses:** "Rafael (Tico)". Normally leave them out.
 
-To confirm a difference, open the DOI landing page and read its `citation_author`, `citation_title`, `citation_volume`, and similar `<meta>` tags. `curl -sL https://doi.org/<doi>` with a browser-like User-Agent works on many publisher sites. Some publishers block scripts (HTTP 403 or 502). If the page is unreachable, say that you relied on the registry alone.
+To confirm a difference, open the DOI landing page and read its `citation_author`, `citation_title`, `citation_volume`, and similar `<meta>` tags. Try these in order:
+
+1. **Fetch it directly.** `curl -sL https://doi.org/<doi>` with a browser-like User-Agent works on many publisher sites.
+2. **When a site blocks scripts and a browser is connected, use the browser.** Sites such as ACM DL, some publisher portals, and some government sites answer scripts with HTTP 403 or 502, or with a CAPTCHA page. If browser tools are available (for example Claude in Chrome, whose tools start with `mcp__claude-in-chrome__`), open the DOI link in the browser and read the title, authors, year, venue, pages, and `citation_*` meta tags from the page.
+   - Use the browser only for the few pages that actually need confirming: an unresolved difference, a value you are about to add, a web page's date. Don't use it to crawl every entry.
+   - Only read. Don't sign in, accept prompts on the user's behalf, download files, or submit forms. If a login page or CAPTCHA appears, skip that page and tell the user.
+   - The browser carries the user's own session (institutional access, cookies), so tell the user which pages you opened and why.
+3. **When no browser is connected,** don't wait. Finish everything else. Then tell the user which entries could not be confirmed, with their URLs. Explain that turning on Claude in Chrome (start Claude Code with `claude --chrome`, or run `/chrome`) would let you check them, or that they can open the pages themselves. Keep those values marked as unverified, or leave them out.
+
+If the page stays unreachable, say that you relied on the registry alone.
 
 Follow the conventions in §3–§5 even when the registry differs. For example, keep sentence case even though Crossref returns Title Case. The cross-check normalizes case and punctuation for that reason.
 
 ## 8. Web pages, software, and other @misc entries
 
 - **Titles of products and pages are names.** Leave their capitalization alone.
-- **Year:** if the page shows no date, look for `datePublished` in its JSON-LD or the `article:published_time` meta tag. Mention `dateModified` if it is later than when the authors cited the page, so they can check that the content still supports the claim.
+- **Year:** if the page shows no date, look for `datePublished` in its JSON-LD or the `article:published_time` meta tag. If the site blocks scripts, follow the browser fallback in §7. Mention `dateModified` if it is later than when the authors cited the page, so they can check that the content still supports the claim.
 - **Access date:** add `lastaccessed` only if you know the real access date. Ask the authors; don't invent one.
 - **Organization authors** need double braces here too.
 - **`@string` macros** such as `retrieveddate` must be defined before first use, in the order of `\bibliography{a,b}`. Check *all* bib files before claiming a macro is undefined: definitions often sit at the top of the first file.
