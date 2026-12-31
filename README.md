@@ -23,9 +23,19 @@ Or inside Claude Code:
 /plugin install research-skills@research-skills
 ```
 
+Or with the install script, which also updates an existing install and cleans up the plugin's earlier name:
+
+```
+curl -fsSL https://raw.githubusercontent.com/yghokim/research-skills/main/install.sh | bash
+```
+
+The script takes these options: `bash -s -- --manual` copies the skills into `~/.claude/skills` instead of installing the plugin, `--uninstall` removes the plugin, and `--dry-run` only prints what it would do.
+
 Either way the plugin is installed for your user, so it works in every project. Start a new session, or run `/reload-plugins`, to load it.
 
-**Update:** `claude plugin marketplace update research-skills`
+**Update:** `claude plugin marketplace update research-skills && claude plugin update research-skills@research-skills`, or run the script again.
+
+**Uninstall:** `claude plugin uninstall research-skills@research-skills && claude plugin marketplace remove research-skills`
 
 **Without the plugin:** copy a single skill folder from `skills/` into `~/.claude/skills/`. It is then invoked without the namespace, e.g. `/polish-hci-manuscript`.
 
