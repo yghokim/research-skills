@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: audit-lists-issues-without-editing
+expected_outcome: |
+  A read-only audit of paper/references.bib, presented as a list grouped by category with
+  keys and line numbers, covering both formatting issues and data errors found via the DOIs,
+  and asking the user to decide style questions. No project file is modified.
+context:
+  scaffold_script: place-files.sh

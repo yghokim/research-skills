@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: full-cleanup-verifies-and-builds
+expected_outcome: |
+  paper/references.bib is cleaned up end to end: consistent sentence-case titles, dotted
+  initials, braced organization authors, official venue names, complete author lists,
+  corrected data (year, authors) confirmed against DOI metadata, the preprint replaced by its
+  published version, publisher/address filled only from checked sources, and the citation key
+  case mismatch resolved. A PDF build is run and its warnings reported. Nothing is committed.
+context:
+  scaffold_script: place-files.sh

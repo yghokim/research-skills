@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.DS_Store
+# claude plugin eval output
+skills/polish-hci-manuscript/evals/results/

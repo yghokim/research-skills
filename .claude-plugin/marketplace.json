@@ -1,0 +1,12 @@
+{
+  "name": "polish-hci-manuscript",
+  "description": "Claude Code skills for polishing HCI manuscripts",
+  "owner": { "name": "Young-Ho Kim" },
+  "plugins": [
+    {
+      "name": "polish-hci-manuscript",
+      "source": "./",
+      "description": "Final-touch proofreading for HCI (ACM acmart) LaTeX manuscripts. First module: bibliography cleanup with DOI cross-checking and build verification."
+    }
+  ]
+}
