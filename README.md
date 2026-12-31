@@ -8,7 +8,7 @@ The work is split into modules. The first one, **bibliography**, is ready.
 
 It goes through your `.bib` files the way a careful co-author would before the deadline:
 
-1. **Audit (read-only).** Lists every issue by category with `file:line`, and changes nothing until you approve:
+1. **Audit (read-only).** Opens with a summary table: category, entries affected, examples, and the action needed (*must fix*, *fix*, *decide*, *complete*, *review*). Then it lists every issue with `file:line`, and changes nothing until you approve:
    - inconsistent title capitalization (sentence case vs. Title Case), trailing periods, broken quotes
    - author names: missing periods after initials, run-together initials from Google Scholar (`Kelly AM`), organization authors that BibTeX splits at "and", lists truncated with `others`, the same person spelled differently across entries
    - venue names in lower case, missing publisher/address (the source of most BibTeX warnings)

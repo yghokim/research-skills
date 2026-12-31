@@ -126,6 +126,7 @@ def bib_family(name):
 
 def verify(entries, cache, rel):
     out, ok, missing = [], 0, []
+    kinds = collections.OrderedDict((k, []) for k in ("authors", "given names", "year", "title", "venue", "volume", "number", "pages"))
     for e in entries:
         doi = bare_doi(e.get("doi"))
         if not doi:
@@ -175,11 +176,15 @@ def verify(entries, cache, rel):
         bv = e.get("journal") or e.get("booktitle")
         if bv and m["container"] and norm_text(bv) != norm_text(m["container"]):
             issues.append("venue bib '%s' vs doi '%s'" % (latex_to_unicode(bv), m["container"]))
+        for i in issues:
+            k = i.split(" ")[0] if not i.startswith("given names") else "given names"
+            if k in kinds and e.key not in kinds[k]:
+                kinds[k].append(e.key)
         if issues:
             out.append("### `%s` (%s) — DOI %s [%s]\n" % (e.key, rel(e), doi, m["source"]) + "\n".join("- " + i for i in issues))
         else:
             ok += 1
-    return out, ok, missing
+    return out, ok, missing, kinds
 
 
 def crossref_search(title, author, cache, rows=5, types=None):
@@ -382,8 +387,15 @@ def main():
     if args.verify:
         n = sum(1 for e in sel if bare_doi(e.get("doi")))
         print("# DOI cross-check (%d entries with a DOI)\n" % n)
-        out, ok, missing = verify(sel, args.cache, rel)
+        out, ok, missing, kinds = verify(sel, args.cache, rel)
         print("%d match the registered metadata; %d differ; %d did not resolve.\n" % (ok, len(out), len(missing)))
+        rows = [(k, v) for k, v in kinds.items() if v]
+        if rows:
+            print("| Difference | Entries | Examples |")
+            print("|---|---|---|")
+            for k, v in rows:
+                print("| %s | %d | %s |" % (k, len(v), ", ".join("`%s`" % x for x in v[:4]) + (" …" if len(v) > 4 else "")))
+            print()
         print("Registered metadata can itself be wrong (missing co-authors, re-registration years, garbled names). Confirm each difference on the publisher page before editing.\n")
         for o in out:
             print(o + "\n")

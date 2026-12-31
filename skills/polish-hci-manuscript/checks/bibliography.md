@@ -25,8 +25,8 @@ The user usually wants to see the problems first, decide, and only then have thi
 2. **Audit (read-only).**
    - Run `python3 scripts/audit_bib.py <project>` for formatting and consistency.
    - Run `python3 scripts/crossref_check.py <project> --verify --preprints --find-dois` for data errors: wrong years, dropped or extra authors, wrong pages, published versions of preprints, and missing DOIs. It is read-only and takes about a minute per 50 DOIs, with results cached.
-   - Merge the results into one list grouped by category (titles, authors, venues, preprints, DOIs, publisher/address, other). Give each item its key and `file:line`.
-   - Keep the list scannable. When one category has many similar items, give the count, show the pattern once, and list the keys.
+   - Open the response with **one summary table** that merges both scripts' summaries (§10 has the template). Order the rows by action: must fix, then data errors, fix, decide, complete, review.
+   - Below the table, give the details grouped by the same categories, each item with its key and `file:line`. Keep them scannable: when one category has many similar items, give the count, show the pattern once, and list the keys.
 3. **Ask** about choices that are the authors' to make:
    - Title convention. Default to the majority style.
    - Initials with or without periods. Periods are the ACM Digital Library convention.
@@ -176,7 +176,32 @@ Follow the conventions in §3–§5 even when the registry differs. For example,
 
 ## 10. Reporting
 
-End with a short report:
+Lead every report with a table, so the author sees the whole picture before the details. Write it in the user's language. Keep each cell short, and put long explanations in the details below.
+
+**After the audit:**
+
+| Category | Entries | What is wrong | Examples | Action |
+|---|---|---|---|---|
+| Cite keys | 1 | `\cite{postgresql}` vs key `PostgreSQL` | `PostgreSQL` | must fix |
+| Data errors (DOI) | 2 | year 1993 → 1991; co-author missing | `weiser1991computer`, `amershi2019guidelines` | fix (confirmed) |
+| Author names | 3 | run-together initials; organization split at "and" | `edwards2021…`, `cdc2024autism` | fix |
+| Title case | 1 | Title Case in a sentence-case bib | `amershi2019guidelines` | decide |
+| Publisher/address | 4 | causes BibTeX warnings | … | complete (sources found for 3) |
+
+- Take the rows from the summary tables of `audit_bib.py` and `crossref_check.py --verify`, and add rows for preprints with published versions and for DOI candidates (STRONG/CHECK counts).
+- Merge rows that are the same problem, and drop rows that don't apply.
+- "Action" uses the same words as the script: *must fix* (output is wrong now), *fix* (mechanical), *decide* (the authors choose), *complete* (fill in from a checked source), *review* (usually fine).
+- End the audit with the numbered questions for the authors.
+
+**After fixing**, lead with a before/after table:
+
+| Category | Fixed | Left open (why) |
+|---|---|---|
+| Data errors (DOI) | 2 | — |
+| Publisher/address | 3 | 1 (city not verifiable) |
+| BibTeX warnings | 9 → 0 | — |
+
+Then cover:
 
 - **What changed:** grouped by the same categories, with counts and representative examples. List every key for the less common fixes.
 - **How it was verified:** the number of DOIs that matched, the differences resolved (and why the registry was overruled where it was), and the build result with the remaining warnings.

@@ -188,6 +188,56 @@ def name_variants(entries):
     return out
 
 
+# What each section means for the author, used to sort and label the summary table.
+SEVERITY = [  # (section prefix, short label, action, what it means)
+    ("Files", "Files", "must fix", "bib file missing or unparsable"),
+    ("Citations", "Cite keys", "must fix", "keys that do not resolve ([?] or a case-mismatch error)"),
+    ("Duplicates", "Duplicates", "decide", "same key twice, or the same work under two keys"),
+    ("Missing fields", "Missing fields", "fix", "missing title/author/year, non-numeric year, undefined @string"),
+    ("Preprints", "Preprints", "decide", "may have a published version"),
+    ("Author names (initials", "Initial style", "decide", "minority style of periods after initials"),
+    ("Author names", "Author names", "fix", "run-together initials, unbraced organizations, 'others', particles"),
+    ("Same person", "Same person, different spellings", "decide", "one person written differently across entries"),
+    ("Title capitalization (review", "Mid-title capitals", "review", "usually proper nouns; fix only common nouns"),
+    ("Title capitalization", "Title case", "decide", "breaks the majority convention; quotes; trailing periods"),
+    ("Venue names", "Venue names", "fix", "journal/proceedings names not in official case"),
+    ("DOI fields", "DOIs", "complete", "missing DOIs, DOIs stored as URLs"),
+    ("Publisher / address", "Publisher/address", "complete", "causes 'empty publisher/address' BibTeX warnings"),
+]
+ORDER = {"must fix": 0, "fix": 1, "decide": 2, "complete": 3, "review": 4}
+
+
+def classify(sec):
+    for prefix, label, sev, what in SEVERITY:
+        if sec.startswith(prefix):
+            return label, sev, what
+    return sec, "review", ""
+
+
+def print_summary(R, RK):
+    """A one-glance table: category, action, entries affected, example keys."""
+    rows = []
+    for sec, items in R.items():
+        label, sev, what = classify(sec)
+        keys = RK.get(sec, [])
+        n = len(keys) if keys else len([i for i in items if not i.startswith(("Majority", "Middle/first"))])
+        if n == 0:
+            continue
+        ex = ", ".join("`%s`" % k for k in keys[:4]) + (" …" if len(keys) > 4 else "")
+        rows.append((ORDER.get(sev, 9), label, sev, n, what, ex))
+    if not rows:
+        print("## Summary\n\nNo issues found.\n")
+        return
+    rows.sort(key=lambda r: r[0])
+    print("## Summary\n")
+    print("| Category | Action | Entries | What | Examples |")
+    print("|---|---|---|---|---|")
+    for _, label, sev, n, what, ex in rows:
+        print("| %s | %s | %d | %s | %s |" % (label, sev, n, what, ex or "—"))
+    print("\nActions: must fix = output is wrong now; fix = mechanical fix; decide = authors choose; "
+          "complete = fill from a checked source; review = look, usually fine.\n")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("project", help="project directory or main .tex file")
@@ -213,8 +263,11 @@ def main():
     checked = [e for e in entries if args.all or star or e.key.lower() in cited_lower]
 
     R = collections.OrderedDict()  # section -> list of lines
+    RK = collections.defaultdict(list)  # section -> keys (for the summary table)
     def add(sec, e, msg):
         R.setdefault(sec, []).append("`%s` (%s:%d) — %s" % (e.key, rel(e.path), e.line, msg) if e else msg)
+        if e and e.key not in RK[sec]:
+            RK[sec].append(e.key)
 
     # --- summary-level problems
     for b in missing_files:
@@ -227,6 +280,7 @@ def main():
             add("Citations", None, "`\\cite{%s}` differs only in letter case from the bib key `%s` — BibTeX reports a case-mismatch error; make them identical" % (k, lower_keys[k.lower()]))
         else:
             add("Citations", None, "cited but not found in any bib file: `%s` (prints as [?])" % k)
+        RK["Citations"].append(k)
     for k, es in by_key.items():
         if len(es) > 1:
             add("Duplicates", es[0], "key defined %d times (%s)" % (len(es), ", ".join("%s:%d" % (rel(x.path), x.line) for x in es)))
@@ -336,8 +390,12 @@ def main():
                     break
             if last:
                 break
-        R.setdefault("Same person, different spellings (check; pick the fullest correct form)", []).append(
-            "%s: %s" % (last or fam, "; ".join(parts)))
+        sec = "Same person, different spellings (check; pick the fullest correct form)"
+        R.setdefault(sec, []).append("%s: %s" % (last or fam, "; ".join(parts)))
+        for keys in forms.values():
+            for k in keys:
+                if k not in RK[sec]:
+                    RK[sec].append(k)
 
     # --- venues
     for e in checked:
@@ -395,7 +453,7 @@ def main():
         "nocite_all": star,
     }
     if args.json:
-        print(json.dumps({"summary": header, "sections": R}, indent=1, ensure_ascii=False))
+        print(json.dumps({"summary": header, "sections": R, "keys": RK}, indent=1, ensure_ascii=False))
         return
     print("# Bibliography audit\n")
     print("- Main file: `%s`; style: `%s`" % (header["main"], style or "?"))
@@ -404,6 +462,7 @@ def main():
     if style and style != "ACM-Reference-Format":
         print("- NOTE: style is `%s`, not ACM-Reference-Format. Check whether it changes title case (then protect proper nouns with braces) and how it prints names." % style)
     print()
+    print_summary(R, RK)
     for sec, items in R.items():
         print("## %s (%d)\n" % (sec, len(items)))
         for it in items:

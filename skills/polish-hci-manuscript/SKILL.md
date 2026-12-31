@@ -46,9 +46,9 @@ Run them as `python3 <skill-dir>/scripts/<script>.py <project>`. Network-using s
 
 1. Audit (read-only): run `audit_bib.py` and `crossref_check.py --verify --preprints --find-dois`, so that data errors such as wrong years or dropped co-authors appear in the first list together with the formatting issues.
    - Rely on the scripts' comparisons instead of checking every candidate by hand. STRONG DOI candidates can be listed as they are. Look into CHECK items only, and only far enough to say what differs. Full checking happens after the fix, when `--verify` compares every field of every added DOI.
-   - Present the list. Ask about style choices.
+   - Present the findings: a summary table by category first (template in `checks/bibliography.md` §10), then the details. Ask about style choices.
 2. Fix what the user approves. Use `fix_names.py` for mechanical name fixes. Edit by hand for titles and venues.
 3. Run `crossref_check.py --verify` again. Confirm every remaining difference on the publisher page before acting on it, because the registered metadata itself is sometimes wrong.
-4. Run `build_check.py --png`. Clear the BibTeX warnings, look at the rendered reference pages, and report.
+4. Run `build_check.py --png`. Clear the BibTeX warnings, look at the rendered reference pages, and report. Open the report with a before/after table.
 
 Read `checks/bibliography.md` before starting. It explains the conventions, how ACM-Reference-Format prints each field, and the traps that made earlier runs go wrong.
