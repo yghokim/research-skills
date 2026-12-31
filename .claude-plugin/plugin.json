@@ -1,19 +1,21 @@
 {
-  "name": "polish-hci-manuscript",
-  "description": "Final-touch proofreading for HCI (ACM acmart) LaTeX manuscripts, for submissions and camera-ready versions. First module: bibliography cleanup with DOI cross-checking and build verification.",
-  "version": "0.2.1",
+  "name": "research-skills",
+  "description": "Claude Code skills for academic research work, starting with HCI papers. Includes polish-hci-manuscript: final-touch proofreading of HCI (ACM acmart) LaTeX manuscripts, with a bibliography module that cross-checks DOIs and verifies the build.",
+  "version": "0.3.0",
   "author": {
     "name": "Young-Ho Kim"
   },
-  "homepage": "https://github.com/yghokim/polish-hci-manuscript",
-  "repository": "https://github.com/yghokim/polish-hci-manuscript",
+  "homepage": "https://github.com/yghokim/research-skills",
+  "repository": "https://github.com/yghokim/research-skills",
   "license": "MIT",
   "keywords": [
+    "research",
+    "academic",
+    "hci",
     "latex",
     "bibtex",
     "acm",
     "chi",
-    "hci",
     "camera-ready",
     "references",
     "proofreading"
